@@ -1,7 +1,10 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { SITE_CONFIG, SERVICES_DATA, NAV_LINKS } from "@/lib/constants";
+import { useFirebase } from "@/components/providers/FirebaseProvider";
 import {
   Sparkles,
   ArrowUpRight,
@@ -62,6 +65,23 @@ const socialItems = [
 ];
 
 export const Footer: React.FC<FooterProps> = ({ onOpenBooking, onOpenAudit }) => {
+  const { branding, siteContent } = useFirebase();
+  const socials = siteContent.socials || SITE_CONFIG.socials;
+  const email = siteContent.email || SITE_CONFIG.email;
+  const phone = siteContent.phone || SITE_CONFIG.phone;
+  const address = siteContent.address || SITE_CONFIG.address;
+  const mission =
+    siteContent.footerMission ||
+    "Tailoring Next-Gen Digital Growth & Intelligent IT Solutions for B2B brands, enterprises, and high-growth startups across the USA, UK, and global markets.";
+
+  const dynamicSocialItems = [
+    { ...socialItems[0], href: socials.facebook || SITE_CONFIG.socials.facebook },
+    { ...socialItems[1], href: socials.youtube || SITE_CONFIG.socials.youtube },
+    { ...socialItems[2], href: socials.twitter || SITE_CONFIG.socials.twitter },
+    { ...socialItems[3], href: socials.linkedin || SITE_CONFIG.socials.linkedin },
+    { ...socialItems[4], href: socials.instagram || SITE_CONFIG.socials.instagram },
+  ];
+
   return (
     <footer className="relative bg-[#02050b] text-foreground pt-20 pb-12 border-t border-white/[0.08] overflow-hidden">
       {/* Subtle background glow */}
@@ -74,11 +94,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBooking, onOpenAudit }) =>
             <Link href="/" className="flex items-center gap-3 group">
               <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-white/15 bg-white/5 flex items-center justify-center shadow-md shadow-primary/20">
                 <Image
-                  src="/logo.png"
+                  src={branding.logoUrl || "/logo.png"}
                   alt="Stailor IT Logo"
                   width={40}
                   height={40}
                   className="w-full h-full object-cover"
+                  unoptimized={Boolean(branding.logoUrl?.startsWith("data:"))}
                 />
               </div>
               <span className="text-2xl font-extrabold tracking-tight text-white">
@@ -87,7 +108,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBooking, onOpenAudit }) =>
             </Link>
 
             <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-              Tailoring Next-Gen Digital Growth & Intelligent IT Solutions for B2B brands, enterprises, and high-growth startups across the USA, UK, and global markets.
+              {mission}
             </p>
 
             <div className="flex flex-col space-y-2.5 pt-2">
@@ -107,7 +128,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBooking, onOpenAudit }) =>
                 Official Channels
               </span>
               <div className="flex items-center gap-2.5 flex-wrap">
-                {socialItems.map((item) => {
+                {dynamicSocialItems.map((item) => {
                   const Icon = item.icon;
                   return (
                     <a
@@ -197,19 +218,19 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBooking, onOpenAudit }) =>
                 <MapPin className="w-4 h-4 text-accent-cyan shrink-0 mt-0.5" />
                 <span>
                   <strong className="text-white block font-medium">Stailor IT Headquarters</strong>
-                  Tekatia, Fakirhat, Bagerhat - 9372, Bangladesh
+                  {address}
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-accent-cyan shrink-0" />
-                <a href={`mailto:${SITE_CONFIG.email}`} className="hover:text-white transition-colors">
-                  {SITE_CONFIG.email}
+                <a href={`mailto:${email}`} className="hover:text-white transition-colors">
+                  {email}
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-accent-cyan shrink-0" />
-                <a href={`tel:${SITE_CONFIG.phone}`} className="hover:text-white transition-colors">
-                  {SITE_CONFIG.phone}
+                <a href={`tel:${phone}`} className="hover:text-white transition-colors">
+                  {phone}
                 </a>
               </div>
             </div>
@@ -235,7 +256,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBooking, onOpenAudit }) =>
           {/* Social Icons Bar at the very bottom */}
           <div className="order-1 md:order-2 flex items-center gap-2">
             <span className="text-[11px] text-slate-400 font-medium mr-1 hidden sm:inline">Follow us:</span>
-            {socialItems.map((item) => {
+            {dynamicSocialItems.map((item) => {
               const Icon = item.icon;
               return (
                 <a

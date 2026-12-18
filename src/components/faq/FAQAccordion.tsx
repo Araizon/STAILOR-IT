@@ -16,6 +16,7 @@ import {
   Palette,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useFirebase } from "@/components/providers/FirebaseProvider";
 
 const SERVICE_CATEGORIES = [
   { id: "all", label: "All 7 Services", icon: Sparkles },
@@ -29,6 +30,8 @@ const SERVICE_CATEGORIES = [
 ];
 
 export const FAQAccordion: React.FC = () => {
+  const { siteContent } = useFirebase();
+  const faqList = siteContent.faqs && siteContent.faqs.length > 0 ? siteContent.faqs : FAQ_DATA;
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({
@@ -43,7 +46,7 @@ export const FAQAccordion: React.FC = () => {
   };
 
   const filteredFAQs = useMemo(() => {
-    return FAQ_DATA.filter((item) => {
+    return faqList.filter((item) => {
       const matchesCategory =
         activeCategory === "all" || item.category === activeCategory;
       const matchesSearch =
@@ -53,7 +56,7 @@ export const FAQAccordion: React.FC = () => {
         item.category.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
     });
-  }, [activeCategory, searchQuery]);
+  }, [faqList, activeCategory, searchQuery]);
 
   // Group filtered items by category
   const groupedFAQs = useMemo(() => {

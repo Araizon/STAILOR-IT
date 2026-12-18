@@ -1,7 +1,9 @@
+"use client";
+
 import React from "react";
 import { Button } from "@/components/ui/Button";
-import { ArrowUpRight, Sparkles, Phone, Mail, Clock, ShieldCheck } from "lucide-react";
-import { SITE_CONFIG } from "@/lib/constants";
+import { ArrowUpRight, Sparkles, Phone, Clock, ShieldCheck } from "lucide-react";
+import { useFirebase } from "@/components/providers/FirebaseProvider";
 
 interface FinalCTAProps {
   onOpenBooking?: () => void;
@@ -9,6 +11,8 @@ interface FinalCTAProps {
 }
 
 export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenBooking, onOpenAudit }) => {
+  const { siteContent } = useFirebase();
+
   return (
     <section className="relative py-24 sm:py-32 bg-[#02050b] overflow-hidden">
       {/* Background Radial Glow & Grid */}
@@ -20,18 +24,18 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenBooking, onOpenAudit }
           {/* Top Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent-cyan/10 border border-accent-cyan/20 text-accent-cyan text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-4 h-4" />
-            <span>Ready for Scale</span>
+            <span>{siteContent.finalCtaBadge}</span>
           </div>
 
           {/* Heading */}
           <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.1] max-w-3xl">
-            Ready to Build{" "}
-            <span className="text-gradient-accent">What&apos;s Next?</span>
+            {siteContent.finalCtaTitle}{" "}
+            <span className="text-gradient-accent">{siteContent.finalCtaHighlight}</span>
           </h2>
 
           {/* Description */}
           <p className="text-base sm:text-xl text-muted-foreground leading-relaxed max-w-2xl font-normal">
-            Let&apos;s turn your digital challenges into scalable systems, measurable growth, and intelligent AI automation. Schedule your discovery call today.
+            {siteContent.finalCtaDesc}
           </p>
 
           {/* CTAs */}
@@ -43,7 +47,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenBooking, onOpenAudit }
               onClick={onOpenBooking}
               className="w-full sm:w-auto font-bold shadow-xl shadow-accent-cyan/25"
             >
-              Book a Free Strategy Call
+              {siteContent.finalCtaPrimary}
             </Button>
 
             <Button
@@ -53,7 +57,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenBooking, onOpenAudit }
               onClick={onOpenAudit}
               className="w-full sm:w-auto"
             >
-              Request a Digital Audit
+              {siteContent.finalCtaSecondary}
             </Button>
           </div>
 

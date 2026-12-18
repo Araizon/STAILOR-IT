@@ -1,9 +1,31 @@
-import React from "react";
-import { SERVICES_DATA } from "@/lib/constants";
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { SERVICES_DATA, ServiceItem } from "@/lib/constants";
 import { ServiceCard } from "./ServiceCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { useFirebase } from "@/components/providers/FirebaseProvider";
 
 export const ServicesSection: React.FC = () => {
+  const { firestoreChecked, firestoreOnline } = useFirebase();
+  const [services, setServices] = useState<ServiceItem[]>(SERVICES_DATA);
+
+  useEffect(() => {
+    if (!firestoreChecked || !firestoreOnline) return;
+    let mounted = true;
+    import("@/lib/firebaseService")
+      .then(({ fetchServices }) => fetchServices())
+      .then((list) => {
+        if (mounted && list && list.length > 0) {
+          setServices(list);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [firestoreChecked, firestoreOnline]);
+
   return (
     <section id="services" className="relative py-24 sm:py-32 bg-[#030712] overflow-hidden">
       {/* Background Gradients */}
@@ -22,7 +44,7 @@ export const ServicesSection: React.FC = () => {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {SERVICES_DATA.map((service) => (
+          {services.map((service) => (
             <ServiceCard key={service.id} service={service} />
           ))}
         </div>

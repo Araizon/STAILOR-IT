@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Sparkles, X, Send, Bot, User, ArrowUpRight, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SITE_CONFIG } from "@/lib/constants";
+import { useFirebase } from "@/components/providers/FirebaseProvider";
 
 interface Message {
   id: string;
@@ -22,9 +23,11 @@ interface AIChatWidgetProps {
 }
 
 export const AIChatWidget: React.FC<AIChatWidgetProps> = ({ onOpenBooking, onOpenAudit }) => {
+  const { branding } = useFirebase();
   const [isOpen, setIsOpen] = useState(false);
   const [inputVal, setInputVal] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [sessionId] = useState(() => `chat-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const [messages, setMessages] = useState<Message[]>([
@@ -97,6 +100,17 @@ export const AIChatWidget: React.FC<AIChatWidgetProps> = ({ onOpenBooking, onOpe
         },
       ]);
       setIsTyping(false);
+
+      import("@/lib/firebaseService")
+        .then(({ submitChatInquiry }) =>
+          submitChatInquiry({
+            sessionId,
+            userMessage: text,
+            aiReply: reply,
+            actionTriggered: action?.label || "",
+          })
+        )
+        .catch(() => {});
     }, 900);
   };
 
@@ -110,11 +124,12 @@ export const AIChatWidget: React.FC<AIChatWidgetProps> = ({ onOpenBooking, onOpe
             <div className="flex items-center gap-3">
               <div className="relative w-8 h-8 rounded-xl overflow-hidden border border-white/15 bg-white/5 flex items-center justify-center shadow-md shadow-primary/20 shrink-0">
                 <Image
-                  src="/logo.png"
+                  src={branding.logoUrl || "/logo.png"}
                   alt="Stailor IT Logo"
                   width={32}
                   height={32}
                   className="w-full h-full object-cover"
+                  unoptimized={Boolean(branding.logoUrl?.startsWith("data:"))}
                 />
               </div>
               <div>

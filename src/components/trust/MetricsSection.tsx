@@ -1,13 +1,22 @@
+"use client";
+
 import React from "react";
 import { TRUST_METRICS } from "@/lib/constants";
-import { ShieldCheck, Award, Zap, Users } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
+import { useFirebase } from "@/components/providers/FirebaseProvider";
 
 export const MetricsSection: React.FC = () => {
+  const { siteContent } = useFirebase();
+  const metrics =
+    siteContent.metrics && siteContent.metrics.length > 0
+      ? siteContent.metrics
+      : TRUST_METRICS;
+
   return (
     <section className="relative py-16 sm:py-20 bg-[#040812] border-y border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-          {TRUST_METRICS.map((metric, index) => (
+          {metrics.map((metric, index) => (
             <div
               key={index}
               className="relative p-6 sm:p-8 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:border-primary/40 transition-all duration-300 group hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10"

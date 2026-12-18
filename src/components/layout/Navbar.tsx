@@ -25,6 +25,7 @@ import {
   Info,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useFirebase } from "@/components/providers/FirebaseProvider";
 
 interface NavbarProps {
   onOpenBooking?: () => void;
@@ -49,6 +50,10 @@ const EXTRA_PAGES = [
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking, onOpenAudit }) => {
+  const { branding, siteContent } = useFirebase();
+  const phone = siteContent.phone || SITE_CONFIG.phone;
+  const email = siteContent.email || SITE_CONFIG.email;
+  const address = siteContent.address || SITE_CONFIG.address;
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -145,11 +150,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking, onOpenAudit }) =>
           >
             <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-white/15 bg-white/5 flex items-center justify-center shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
               <Image
-                src="/logo.png"
+                src={branding.logoUrl || "/logo.png"}
                 alt="Stailor IT Logo"
                 width={40}
                 height={40}
                 className="w-full h-full object-cover"
+                unoptimized={Boolean(branding.logoUrl?.startsWith("data:"))}
                 priority
               />
             </div>
@@ -351,21 +357,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking, onOpenAudit }) =>
 
             <div className="pt-2 flex flex-col gap-2 text-center">
               <a
-                href={`tel:${SITE_CONFIG.phone}`}
+                href={`tel:${phone}`}
                 className="inline-flex items-center justify-center gap-2 text-xs text-muted-foreground hover:text-accent-cyan transition-colors"
               >
                 <Phone className="w-3.5 h-3.5 text-accent-cyan" />
-                <span>Hotline: {SITE_CONFIG.phone}</span>
+                <span>Hotline: {phone}</span>
               </a>
               <a
-                href={`mailto:${SITE_CONFIG.email}`}
+                href={`mailto:${email}`}
                 className="inline-flex items-center justify-center gap-2 text-xs text-muted-foreground hover:text-accent-cyan transition-colors"
               >
                 <Mail className="w-3.5 h-3.5 text-accent-cyan" />
-                <span>{SITE_CONFIG.email}</span>
+                <span>{email}</span>
               </a>
               <span className="text-[10px] text-slate-500">
-                Tekatia, Fakirhat, Bagerhat - 9372, Bangladesh
+                {address}
               </span>
             </div>
           </div>

@@ -68,16 +68,23 @@ export const ConsultationForm: React.FC<ConsultationFormProps> = ({
     setStep(step - 1);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     setErrorMsg("");
 
-    // Simulate API request
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const { submitConsultation } = await import("@/lib/firebaseService");
+      await submitConsultation(formData);
       setIsSubmitted(true);
-    }, 1200);
+    } catch (error) {
+      console.error("Failed to submit consultation:", error);
+      setErrorMsg(
+        "Unable to save your request right now. Please check your connection or email us directly."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

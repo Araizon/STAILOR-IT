@@ -1,9 +1,31 @@
-import React from "react";
-import { CASE_STUDIES } from "@/lib/constants";
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { CASE_STUDIES, CaseStudyItem } from "@/lib/constants";
+import { useFirebase } from "@/components/providers/FirebaseProvider";
 import { ProjectCard } from "./ProjectCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export const CaseStudies: React.FC = () => {
+  const { firestoreChecked, firestoreOnline } = useFirebase();
+  const [projects, setProjects] = useState<CaseStudyItem[]>(CASE_STUDIES);
+
+  useEffect(() => {
+    if (!firestoreChecked || !firestoreOnline) return;
+    let active = true;
+    import("@/lib/firebaseService")
+      .then(({ fetchCaseStudies }) => fetchCaseStudies())
+      .then((data) => {
+        if (active && data.length > 0) {
+          setProjects(data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [firestoreChecked, firestoreOnline]);
+
   return (
     <section id="case-studies" className="relative py-24 sm:py-32 bg-[#030712] overflow-hidden">
       {/* Background ambient lighting */}
@@ -22,7 +44,7 @@ export const CaseStudies: React.FC = () => {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {CASE_STUDIES.map((project) => (
+          {projects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
         </div>

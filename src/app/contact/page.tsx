@@ -22,6 +22,7 @@ import {
   Instagram,
 } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/constants";
+import { useFirebase } from "@/components/providers/FirebaseProvider";
 
 const contactSocials = [
   {
@@ -57,8 +58,20 @@ const contactSocials = [
 ];
 
 export default function ContactPage() {
+  const { siteContent } = useFirebase();
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [auditModalOpen, setAuditModalOpen] = useState(false);
+  const email = siteContent.email || SITE_CONFIG.email;
+  const phone = siteContent.phone || SITE_CONFIG.phone;
+  const address = siteContent.address || SITE_CONFIG.address;
+  const socials = siteContent.socials || SITE_CONFIG.socials;
+  const dynamicContactSocials = [
+    { ...contactSocials[0], href: socials.facebook || SITE_CONFIG.socials.facebook },
+    { ...contactSocials[1], href: socials.youtube || SITE_CONFIG.socials.youtube },
+    { ...contactSocials[2], href: socials.twitter || SITE_CONFIG.socials.twitter },
+    { ...contactSocials[3], href: socials.linkedin || SITE_CONFIG.socials.linkedin },
+    { ...contactSocials[4], href: socials.instagram || SITE_CONFIG.socials.instagram },
+  ];
 
   return (
     <div className="relative min-h-screen bg-[#030712] text-foreground flex flex-col justify-between">
@@ -94,8 +107,8 @@ export default function ContactPage() {
                   <Mail className="w-5 h-5 text-accent-cyan shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold text-white block">Email Scoping Team</span>
-                    <a href={`mailto:${SITE_CONFIG.email}`} className="text-accent-cyan hover:underline">
-                      {SITE_CONFIG.email}
+                    <a href={`mailto:${email}`} className="text-accent-cyan hover:underline">
+                      {email}
                     </a>
                   </div>
                 </div>
@@ -104,8 +117,8 @@ export default function ContactPage() {
                   <Phone className="w-5 h-5 text-accent-cyan shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold text-white block">Direct Phone & WhatsApp</span>
-                    <a href={`tel:${SITE_CONFIG.phone}`} className="text-accent-cyan hover:underline">
-                      {SITE_CONFIG.phone}
+                    <a href={`tel:${phone}`} className="text-accent-cyan hover:underline">
+                      {phone}
                     </a>
                   </div>
                 </div>
@@ -114,7 +127,7 @@ export default function ContactPage() {
                   <MapPin className="w-5 h-5 text-accent-cyan shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold text-white block">Headquarters Address</span>
-                    <span className="text-slate-200">Tekatia, Fakirhat, Bagerhat - 9372, Bangladesh</span>
+                    <span className="text-slate-200">{address}</span>
                   </div>
                 </div>
               </div>
@@ -125,7 +138,7 @@ export default function ContactPage() {
                   Connect on Social Media
                 </span>
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  {contactSocials.map((item) => {
+                  {dynamicContactSocials.map((item) => {
                     const Icon = item.icon;
                     return (
                       <a

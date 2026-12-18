@@ -1,0 +1,85 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'sakibmajumder20087@gmail.com' ||
+        request.auth.token.email == 'sujanmondol007@gmail.com'
+      );
+    }
+
+    // Connection health check document
+    match /test/connection {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Public catalog & website media metadata
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /case_studies/{caseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /insights/{insightId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /site_media/{mediaId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /site_settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Public lead & inquiry intake (create-only for visitors, read/update/delete for admin)
+    match /consultations/{docId} {
+      allow create: if request.resource.data.name is string &&
+                       request.resource.data.name.size() > 0 &&
+                       request.resource.data.name.size() <= 120 &&
+                       request.resource.data.email is string &&
+                       request.resource.data.email.size() > 3 &&
+                       request.resource.data.email.size() <= 160 &&
+                       request.resource.data.company is string &&
+                       request.resource.data.company.size() <= 160;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /bookings/{docId} {
+      allow create: if request.resource.data.name is string &&
+                       request.resource.data.name.size() > 0 &&
+                       request.resource.data.name.size() <= 120 &&
+                       request.resource.data.email is string &&
+                       request.resource.data.email.size() > 3 &&
+                       request.resource.data.email.size() <= 160 &&
+                       request.resource.data.slot is string &&
+                       request.resource.data.slot.size() <= 100;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /chat_inquiries/{docId} {
+      allow create: if request.resource.data.userMessage is string &&
+                       request.resource.data.userMessage.size() > 0 &&
+                       request.resource.data.userMessage.size() <= 1000;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

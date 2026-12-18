@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -8,34 +8,30 @@ import { CalendlyModal } from "@/components/booking/CalendlyModal";
 import { ConsultationForm } from "@/components/forms/ConsultationForm";
 import { AIChatWidget } from "@/components/chat/AIChatWidget";
 import { ArrowUpRight, Clock, Tag } from "lucide-react";
+import { DEFAULT_INSIGHTS, InsightItem } from "@/lib/firebaseTypes";
+import { useFirebase } from "@/components/providers/FirebaseProvider";
 
 export default function InsightsPage() {
+  const { firestoreChecked, firestoreOnline } = useFirebase();
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [auditModalOpen, setAuditModalOpen] = useState(false);
+  const [articles, setArticles] = useState<InsightItem[]>(DEFAULT_INSIGHTS);
 
-  const articles = [
-    {
-      title: "How to Build Autonomous AI Workflows into HubSpot & Salesforce",
-      category: "AI & Automation",
-      readTime: "6 min read",
-      date: "August 2026",
-      desc: "Learn how we eliminated 25+ hours of manual lead qualification and invoicing using OpenAI function calling and serverless webhooks.",
-    },
-    {
-      title: "Enterprise SEO in 2026: Why Semantic Clustering Outranks Keyword Spamming",
-      category: "Search Engine Optimization",
-      readTime: "8 min read",
-      date: "August 2026",
-      desc: "A breakdown of Google's latest search ranking architecture and how US & UK B2B companies are securing #1 rankings with zero spam.",
-    },
-    {
-      title: "Next.js 15 vs Traditional Monoliths: A CTO's Performance & Security Guide",
-      category: "Web Engineering",
-      readTime: "5 min read",
-      date: "July 2026",
-      desc: "Why modern venture-backed startups and mid-market enterprises are migrating to Next.js App Router for sub-second Core Web Vitals.",
-    },
-  ];
+  useEffect(() => {
+    if (!firestoreChecked || !firestoreOnline) return;
+    let active = true;
+    import("@/lib/firebaseService")
+      .then(({ fetchInsights }) => fetchInsights())
+      .then((data) => {
+        if (active && data.length > 0) {
+          setArticles(data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [firestoreChecked, firestoreOnline]);
 
   return (
     <div className="relative min-h-screen bg-[#030712] text-foreground flex flex-col justify-between">

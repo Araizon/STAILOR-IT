@@ -1,9 +1,32 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
 import { TESTIMONIALS } from "@/lib/constants";
+import type { TestimonialItem } from "@/lib/firebaseTypes";
+import { useFirebase } from "@/components/providers/FirebaseProvider";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Star, Quote, ShieldCheck } from "lucide-react";
 
 export const TestimonialsSection: React.FC = () => {
+  const { firestoreChecked, firestoreOnline } = useFirebase();
+  const [testimonials, setTestimonials] = useState<TestimonialItem[]>(TESTIMONIALS);
+
+  useEffect(() => {
+    if (!firestoreChecked || !firestoreOnline) return;
+    let active = true;
+    import("@/lib/firebaseService")
+      .then(({ fetchTestimonials }) => fetchTestimonials())
+      .then((data) => {
+        if (active && data.length > 0) {
+          setTestimonials(data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [firestoreChecked, firestoreOnline]);
+
   return (
     <section className="relative py-24 sm:py-32 bg-[#040813] overflow-hidden border-t border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -18,9 +41,9 @@ export const TestimonialsSection: React.FC = () => {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          {TESTIMONIALS.map((t, idx) => (
+          {testimonials.map((t, idx) => (
             <div
-              key={idx}
+              key={t.id || idx}
               className="relative p-8 rounded-3xl bg-[#080d1b] border border-white/[0.08] hover:border-primary/40 transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10"
             >
               <div>

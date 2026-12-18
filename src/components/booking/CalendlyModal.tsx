@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Calendar, Clock, Video, CheckCircle2, Globe, ArrowRight } from "lucide-react";
+import { X, Calendar, Clock, Video, CheckCircle2, Globe, ArrowRight, User, Mail } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SITE_CONFIG } from "@/lib/constants";
 
@@ -12,10 +12,41 @@ interface CalendlyModalProps {
 
 export const CalendlyModal: React.FC<CalendlyModalProps> = ({ isOpen, onClose }) => {
   const [selectedTimezone, setSelectedTimezone] = useState("Eastern Time (US & Canada - EST)");
-  const [selectedDate, setSelectedDate] = useState("Tomorrow (Thursday, 10:00 AM EST)");
+  const [selectedDate, setSelectedDate] = useState("Tomorrow (10:00 AM EST)");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const [isBooked, setIsBooked] = useState(false);
 
   if (!isOpen) return null;
+
+  const handleConfirmBooking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+
+    if (!name.trim() || !email.trim() || !email.includes("@")) {
+      setErrorMsg("Please enter your name and valid work email to receive the calendar invite.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const { submitBooking } = await import("@/lib/firebaseService");
+      await submitBooking({
+        name,
+        email,
+        timezone: selectedTimezone,
+        slot: selectedDate,
+      });
+      setIsBooked(true);
+    } catch (error) {
+      console.error("Booking submission error:", error);
+      setErrorMsg("Unable to confirm booking right now. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-fade-in">
@@ -40,8 +71,8 @@ export const CalendlyModal: React.FC<CalendlyModalProps> = ({ isOpen, onClose })
             </h3>
 
             <p className="text-sm text-muted-foreground leading-relaxed max-w-md">
-              A Google Meet invitation has been provisioned for{" "}
-              <strong className="text-white">{selectedDate}</strong>. Our Principal Technical Architect will lead the session.
+              Thank you, <strong className="text-white">{name}</strong>. A Google Meet invitation has been provisioned for{" "}
+              <strong className="text-white">{selectedDate}</strong> ({email}). Our Principal Technical Architect will lead the session.
             </p>
 
             <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-slate-300 flex items-center gap-2">
@@ -54,6 +85,8 @@ export const CalendlyModal: React.FC<CalendlyModalProps> = ({ isOpen, onClose })
               size="md"
               onClick={() => {
                 setIsBooked(false);
+                setName("");
+                setEmail("");
                 onClose();
               }}
             >
@@ -99,7 +132,49 @@ export const CalendlyModal: React.FC<CalendlyModalProps> = ({ isOpen, onClose })
             </div>
 
             {/* Right Column: Timezone & Slot Picker (7 cols) */}
-            <div className="md:col-span-7 flex flex-col space-y-6">
+            <form onSubmit={handleConfirmBooking} className="md:col-span-7 flex flex-col space-y-5">
+              {errorMsg && (
+                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-medium">
+                  {errorMsg}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    Your Name *
+                  </label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                    <input
+                      type="text"
+                      required
+                      placeholder="Alex Mercer"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#040812] border border-white/15 text-white text-xs focus:outline-none focus:border-accent-cyan"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    Work Email *
+                  </label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                    <input
+                      type="email"
+                      required
+                      placeholder="alex@company.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#040812] border border-white/15 text-white text-xs focus:outline-none focus:border-accent-cyan"
+                    />
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-2">
                   Select Your Local Timezone
@@ -130,7 +205,7 @@ export const CalendlyModal: React.FC<CalendlyModalProps> = ({ isOpen, onClose })
                 <label className="block text-xs font-semibold text-slate-300 mb-2">
                   Available Strategy Slots
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-52 overflow-y-auto pr-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-44 overflow-y-auto pr-1">
                   {[
                     "Tomorrow (10:00 AM EST)",
                     "Tomorrow (02:30 PM EST)",
@@ -160,12 +235,13 @@ export const CalendlyModal: React.FC<CalendlyModalProps> = ({ isOpen, onClose })
                 </div>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-1">
                 <Button
+                  type="submit"
                   variant="cyan"
                   size="lg"
                   icon={ArrowRight}
-                  onClick={() => setIsBooked(true)}
+                  isLoading={isSubmitting}
                   className="w-full justify-center font-bold shadow-xl shadow-accent-cyan/25"
                 >
                   Confirm Strategy Booking
@@ -174,7 +250,7 @@ export const CalendlyModal: React.FC<CalendlyModalProps> = ({ isOpen, onClose })
                   Zero sales pressure. Free technical & commercial scope consultation.
                 </p>
               </div>
-            </div>
+            </form>
           </div>
         )}
       </div>

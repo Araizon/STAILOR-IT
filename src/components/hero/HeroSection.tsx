@@ -14,6 +14,7 @@ import {
   Activity,
   Bot,
 } from "lucide-react";
+import { useFirebase } from "@/components/providers/FirebaseProvider";
 
 interface HeroSectionProps {
   onOpenBooking?: () => void;
@@ -21,6 +22,8 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBooking, onOpenAudit }) => {
+  const { siteContent, branding } = useFirebase();
+
   return (
     <section className="relative min-h-[95vh] flex items-center justify-center pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden bg-grid-pattern mask-radial-hero">
       {/* Dynamic Background Ambient Lights */}
@@ -36,26 +39,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBooking, onOpenA
               <span className="relative inline-flex rounded-full h-2 w-2 bg-accent-cyan"></span>
             </span>
             <span className="text-xs sm:text-sm font-semibold tracking-wide text-white uppercase">
-              US & UK Enterprise IT Partner
+              {siteContent.heroEyebrow}
             </span>
             <span className="text-white/30">|</span>
             <span className="text-xs sm:text-sm text-accent-cyan font-medium hidden sm:inline">
-              Accepting Q3/Q4 Builds
+              {siteContent.heroAvailability}
             </span>
           </div>
 
           {/* Main H1 Headline */}
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.08] text-balance">
-            Data-Driven Digital Growth &{" "}
+            {siteContent.heroHeadlineStart}{" "}
             <span className="text-gradient-accent block sm:inline mt-1">
-              AI Automation
+              {siteContent.heroHeadlineHighlight}
             </span>{" "}
-            for Global Enterprises
+            {siteContent.heroHeadlineEnd}
           </h1>
 
           {/* Subheadline */}
           <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground font-normal leading-relaxed max-w-3xl text-balance">
-            We scale B2B brands across the US & UK through advanced SEO, performance marketing, high-converting web engineering, and custom AI workflow automations.
+            {siteContent.heroSubheadline}
           </p>
 
           {/* Dual CTAs */}
@@ -67,7 +70,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBooking, onOpenA
               onClick={onOpenBooking}
               className="w-full sm:w-auto px-8 font-bold shadow-xl shadow-accent-cyan/20 group"
             >
-              Book a Free Strategy Call
+              {siteContent.heroPrimaryCta}
             </Button>
 
             <Button
@@ -77,7 +80,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBooking, onOpenA
               onClick={onOpenAudit}
               className="w-full sm:w-auto px-8"
             >
-              Request a Digital Audit
+              {siteContent.heroSecondaryCta}
             </Button>
           </div>
 
@@ -124,7 +127,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBooking, onOpenA
                 </div>
               </div>
 
-              {/* Grid Dashboard Components Inside Visual */}
+              {/* Grid Dashboard Components or Custom Hero Visual */}
+              {branding.heroVisualUrl ? (
+                <div className="pt-6">
+                  <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-black/40">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={branding.heroVisualUrl}
+                      alt="STAILOR IT Platform Showcase"
+                      className="w-full max-h-[420px] object-cover"
+                    />
+                  </div>
+                </div>
+              ) : (
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-6 items-center">
                 {/* Column 1: Live Growth Metrics Chart (5 cols) */}
                 <div className="md:col-span-5 flex flex-col space-y-4 bg-white/[0.02] border border-white/[0.06] rounded-2xl p-5">
@@ -213,6 +228,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBooking, onOpenA
                   </div>
                 </div>
               </div>
+              )}
             </div>
           </div>
         </div>
